@@ -1,0 +1,345 @@
+
+<% layout("/layouts/boilerplate") %>
+
+<!-- ================= MAPBOX DATA ================= -->
+
+<div
+    id="map-data"
+    data-map-token="<%= mapToken %>"
+    data-listing="<%- JSON.stringify(listing).replace(/"/g, '&quot;') %>"
+></div>
+
+
+<div class="container show-page">
+
+    <!-- ================= LISTING ================= -->
+
+    <div class="listing-main">
+
+        <h1 class="listing-title">
+            <%= listing.title %>
+        </h1>
+
+
+        <!-- Image -->
+
+        <div class="listing-image-container">
+
+            <img
+                src="<%= listing.image && listing.image.url
+                    ? listing.image.url
+                    : '/images/default.jpg' %>"
+                class="listing-main-image"
+                alt="<%= listing.title %>"
+            >
+
+        </div>
+
+
+        <!-- Owner -->
+
+        <p class="listing-owner">
+            Owned by
+            <i>
+                <%= listing.owner
+                    ? listing.owner.username
+                    : "Unknown User"
+                %>
+            </i>
+        </p>
+
+
+        <!-- Description -->
+
+        <p class="listing-description">
+            <%= listing.description %>
+        </p>
+
+
+        <!-- Price -->
+
+        <p class="listing-info">
+            ₹<%= listing.price
+                ? listing.price.toLocaleString("en-IN")
+                : "0"
+            %>
+        </p>
+
+
+        <!-- Location -->
+
+        <p class="listing-info">
+            <%= listing.location %>
+        </p>
+
+
+        <!-- Country -->
+
+        <p class="listing-info">
+            <%= listing.country %>
+        </p>
+
+
+        <!-- Edit / Delete -->
+
+        <% if (
+            currUser &&
+            listing.owner &&
+            currUser._id.equals(listing.owner._id)
+        ) { %>
+
+            <div class="listing-actions">
+
+                <a
+                    href="/listings/<%= listing._id %>/edit"
+                    class="btn btn-dark"
+                >
+                    Edit
+                </a>
+
+
+                <form
+                    method="POST"
+                    action="/listings/<%= listing._id %>?_method=DELETE"
+                >
+
+                    <button
+                        type="submit"
+                        class="btn btn-danger"
+                    >
+                        Delete
+                    </button>
+
+                </form>
+
+            </div>
+
+        <% } %>
+
+    </div>
+
+
+    <!-- ================= MAP ================= -->
+
+    <div class="map-section">
+
+        <h2>Where you'll be</h2>
+
+        <div id="map"></div>
+
+    </div>
+
+
+    <!-- ================= REVIEW FORM ================= -->
+
+    <% if (currUser) { %>
+
+        <div class="review-section">
+
+            <h2>Leave a Review</h2>
+
+            <form
+                action="/listings/<%= listing._id %>/reviews"
+                method="POST"
+                novalidate
+                class="needs-validation"
+            >
+
+                <!-- Rating -->
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Rating
+                    </label>
+
+                    <fieldset class="starability-slot">
+
+                        <input
+                            type="radio"
+                            id="no-rate"
+                            class="input-no-rate"
+                            name="review[rating]"
+                            value="0"
+                            aria-label="No rating"
+                        >
+
+                        <input
+                            type="radio"
+                            id="rate1"
+                            name="review[rating]"
+                            value="1"
+                            checked
+                        >
+
+                        <label for="rate1">
+                            1 star
+                        </label>
+
+
+                        <input
+                            type="radio"
+                            id="rate2"
+                            name="review[rating]"
+                            value="2"
+                        >
+
+                        <label for="rate2">
+                            2 stars
+                        </label>
+
+
+                        <input
+                            type="radio"
+                            id="rate3"
+                            name="review[rating]"
+                            value="3"
+                        >
+
+                        <label for="rate3">
+                            3 stars
+                        </label>
+
+
+                        <input
+                            type="radio"
+                            id="rate4"
+                            name="review[rating]"
+                            value="4"
+                        >
+
+                        <label for="rate4">
+                            4 stars
+                        </label>
+
+
+                        <input
+                            type="radio"
+                            id="rate5"
+                            name="review[rating]"
+                            value="5"
+                        >
+
+                        <label for="rate5">
+                            5 stars
+                        </label>
+
+                    </fieldset>
+
+                </div>
+
+
+                <!-- Comment -->
+
+                <div class="mb-3">
+
+                    <label
+                        for="comment"
+                        class="form-label"
+                    >
+                        Comment
+                    </label>
+
+                    <textarea
+                        name="review[comment]"
+                        id="comment"
+                        class="form-control"
+                        rows="4"
+                        required
+                    ></textarea>
+
+                    <div class="invalid-feedback">
+                        Please enter a comment.
+                    </div>
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="btn btn-dark review-submit"
+                >
+                    Submit Review
+                </button>
+
+            </form>
+
+        </div>
+
+    <% } %>
+
+
+    <!-- ================= REVIEWS ================= -->
+
+    <div class="all-reviews">
+
+        <h2>All Reviews</h2>
+
+        <div class="row">
+
+            <% if (
+                listing.reviews &&
+                listing.reviews.length > 0
+            ) { %>
+
+                <% for (let review of listing.reviews) { %>
+
+                    <div class="col-md-6 col-lg-4 mb-4">
+
+                        <div class="review-card">
+
+                            <h5>
+                                @<%= review.author
+                                    ? review.author.username
+                                    : "Anonymous"
+                                %>
+                            </h5>
+
+
+                            <p
+                                class="starability-result"
+                                data-rating="<%= review.rating %>"
+                            ></p>
+
+
+                            <p class="review-comment">
+                                <%= review.comment %>
+                            </p>
+
+
+                            <form
+                                method="POST"
+                                action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-sm btn-dark"
+                                >
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                <% } %>
+
+            <% } else { %>
+
+                <p>No reviews yet.</p>
+
+            <% } %>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= MAPBOX ================= -->
+
+<script src="/js/map.js"></script>

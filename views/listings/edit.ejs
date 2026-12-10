@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Wanderlust</title>
+</head>
+
+<body>
+
+<% layout("/layouts/boilerplate") %>
+
+<div class="row mt-3">
+
+    <div class="col-8 offset-2">
+
+        <h3>Edit your Listing</h3>
+
+        <form
+            method="POST"
+            action="/listings/<%= listing._id %>?_method=PUT"
+            novalidate
+            class="needs-validation"
+            enctype="multipart/form-data"
+        >
+
+            <!-- ==================== TITLE ==================== -->
+
+            <div class="mb-3">
+
+                <label for="title" class="form-label">
+                    Title
+                </label>
+
+                <input
+                    name="listing[title]"
+                    value="<%= listing.title %>"
+                    type="text"
+                    class="form-control"
+                    id="title"
+                    required
+                >
+
+                <div class="valid-feedback">
+                    Title looks good!
+                </div>
+
+                <div class="invalid-feedback">
+                    Please enter title.
+                </div>
+
+            </div>
+
+
+            <!-- ==================== DESCRIPTION ==================== -->
+
+            <div class="mb-3">
+
+                <label for="description" class="form-label">
+                    Description
+                </label>
+
+                <textarea
+                    name="listing[description]"
+                    class="form-control"
+                    id="description"
+                    required
+                ><%= listing.description %></textarea>
+
+                <div class="invalid-feedback">
+                    Please enter short description.
+                </div>
+
+            </div>
+
+
+            <!-- ==================== ORIGINAL IMAGE ==================== -->
+
+            <div class="mb-3">
+
+                <label class="form-label">
+                    Original Listing Image
+                </label>
+
+                <br>
+
+                <% if (listing.image && listing.image.url) { %>
+
+                    <img
+                        src="<%= listing.image.url %>"
+                        alt="Listing Image"
+                        style="
+                            width: 200px;
+                            height: 130px;
+                            object-fit: cover;
+                            border-radius: 8px;
+                            margin-top: 5px;
+                        "
+                    >
+
+                <% } %>
+
+            </div>
+
+
+            <!-- ==================== UPLOAD NEW IMAGE ==================== -->
+
+            <div class="mb-3">
+
+                <label for="image" class="form-label">
+                    Upload New Image
+                </label>
+
+                <input
+                    name="listing[image]"
+                    type="file"
+                    class="form-control"
+                    id="image"
+                    accept="image/*"
+                >
+
+                <div class="form-text">
+                    Leave empty if you don't want to change the image.
+                </div>
+
+            </div>
+
+
+            <!-- ==================== PRICE + COUNTRY ==================== -->
+
+            <div class="row">
+
+                <div class="mb-3 col-md-4">
+
+                    <label for="price" class="form-label">
+                        Price
+                    </label>
+
+                    <input
+                        name="listing[price]"
+                        value="<%= listing.price %>"
+                        type="number"
+                        class="form-control"
+                        id="price"
+                        required
+                    >
+
+                    <div class="invalid-feedback">
+                        Price should be valid.
+                    </div>
+
+                </div>
+
+
+                <div class="mb-3 col-md-8">
+
+                    <label for="country" class="form-label">
+                        Country
+                    </label>
+
+                    <input
+                        name="listing[country]"
+                        value="<%= listing.country %>"
+                        type="text"
+                        class="form-control"
+                        id="country"
+                        required
+                    >
+
+                    <div class="invalid-feedback">
+                        Please enter country.
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ==================== LOCATION ==================== -->
+
+            <div class="mb-3">
+
+                <label for="location" class="form-label">
+                    Location
+                </label>
+
+                <input
+                    name="listing[location]"
+                    value="<%= listing.location %>"
+                    type="text"
+                    class="form-control"
+                    id="location"
+                    required
+                >
+
+                <div class="invalid-feedback">
+                    Location should be valid.
+                </div>
+
+            </div>
+
+
+            <!-- ==================== EDIT BUTTON ==================== -->
+
+            <button
+                type="submit"
+                class="btn btn-dark edit-btn mt-3"
+            >
+                Edit
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

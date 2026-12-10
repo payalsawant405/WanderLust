@@ -1,0 +1,255 @@
+
+/* =========================================
+   LEAVE A REVIEW - STAR RATING
+   ========================================= */
+
+
+/* Rating container */
+
+.starability-slot {
+    border: 0 !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+
+    position: relative !important;
+}
+
+
+/* =========================================
+   HIDE NORMAL RADIO BUTTONS
+   ========================================= */
+
+.starability-slot input[type="radio"] {
+    display: none !important;
+}
+
+
+/* =========================================
+   STAR LABEL
+   ========================================= */
+
+.starability-slot label {
+    display: inline-block !important;
+
+    width: 36px !important;
+    height: 36px !important;
+
+    margin: 0 2px 0 0 !important;
+
+    padding: 0 !important;
+
+    font-size: 0 !important;
+
+    cursor: pointer !important;
+
+    position: relative !important;
+}
+
+
+/* =========================================
+   EMPTY STAR
+   ========================================= */
+
+.starability-slot label::before {
+    content: "★";
+
+    position: absolute;
+
+    left: 0;
+    top: 0;
+
+    width: 36px;
+    height: 36px;
+
+    font-size: 34px;
+    line-height: 36px;
+
+    color: #b8b8b8;
+
+    transition: all 0.15s ease;
+}
+
+
+/* =========================================
+   HOVER
+   ========================================= */
+
+.starability-slot label:hover::before {
+    color: #ffc107;
+}
+
+
+/* =========================================
+   SELECT 1 STAR
+   ========================================= */
+
+.starability-slot:has(#rate1:checked)
+label[for="rate1"]::before {
+    color: #ffc107;
+}
+
+
+/* =========================================
+   SELECT 2 STARS
+   ========================================= */
+
+.starability-slot:has(#rate2:checked)
+label[for="rate1"]::before,
+
+.starability-slot:has(#rate2:checked)
+label[for="rate2"]::before {
+    color: #ffc107;
+}
+
+
+/* =========================================
+   SELECT 3 STARS
+   ========================================= */
+
+.starability-slot:has(#rate3:checked)
+label[for="rate1"]::before,
+
+.starability-slot:has(#rate3:checked)
+label[for="rate2"]::before,
+
+.starability-slot:has(#rate3:checked)
+label[for="rate3"]::before {
+    color: #ffc107;
+}
+
+
+/* =========================================
+   SELECT 4 STARS
+   ========================================= */
+
+.starability-slot:has(#rate4:checked)
+label[for="rate1"]::before,
+
+.starability-slot:has(#rate4:checked)
+label[for="rate2"]::before,
+
+.starability-slot:has(#rate4:checked)
+label[for="rate3"]::before,
+
+.starability-slot:has(#rate4:checked)
+label[for="rate4"]::before {
+    color: #ffc107;
+}
+
+
+/* =========================================
+   SELECT 5 STARS
+   ========================================= */
+
+.starability-slot:has(#rate5:checked)
+label[for="rate1"]::before,
+
+.starability-slot:has(#rate5:checked)
+label[for="rate2"]::before,
+
+.starability-slot:has(#rate5:checked)
+label[for="rate3"]::before,
+
+.starability-slot:has(#rate5:checked)
+label[for="rate4"]::before,
+
+.starability-slot:has(#rate5:checked)
+label[for="rate5"]::before {
+    color: #ffc107;
+}
+
+
+/* =========================================
+   ALL REVIEWS RATING
+   ========================================= */
+
+.starability-result {
+    position: relative !important;
+
+    display: block !important;
+
+    width: 180px !important;
+    height: 40px !important;
+
+    margin: 0 !important;
+
+    padding: 0 !important;
+
+    font-size: 0 !important;
+}
+
+
+/* Grey stars */
+
+.starability-result::before {
+    content: "★★★★★";
+
+    position: absolute;
+
+    left: 0;
+    top: 0;
+
+    font-size: 30px;
+    line-height: 40px;
+
+    letter-spacing: 2px;
+
+    color: #b8b8b8;
+}
+
+
+/* Yellow stars */
+
+.starability-result::after {
+    position: absolute;
+
+    left: 0;
+    top: 0;
+
+    font-size: 30px;
+    line-height: 40px;
+
+    letter-spacing: 2px;
+
+    color: #ffc107;
+}
+
+
+/* 1 Star */
+
+.starability-result[data-rating="1"]::after {
+    content: "★";
+}
+
+
+/* 2 Stars */
+
+.starability-result[data-rating="2"]::after {
+    content: "★★";
+}
+
+
+/* 3 Stars */
+
+.starability-result[data-rating="3"]::after {
+    content: "★★★";
+}
+
+
+/* 4 Stars */
+
+.starability-result[data-rating="4"]::after {
+    content: "★★★★";
+}
+
+
+/* 5 Stars */
+
+.starability-result[data-rating="5"]::after {
+    content: "★★★★★";
+}

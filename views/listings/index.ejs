@@ -1,0 +1,296 @@
+
+<% layout("/layouts/boilerplate") %>
+
+<style>
+    /* ================= FILTERS ================= */
+
+    #filters {
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        width: 100%;
+        margin-top: 1rem;
+    }
+
+    .filter {
+        text-align: center;
+        margin-right: 2rem;
+        opacity: 0.7;
+        flex-shrink: 0;
+    }
+
+    .filter:hover {
+        opacity: 1;
+        cursor: pointer;
+    }
+
+    .filter p {
+        font-size: 0.8rem;
+        margin-bottom: 0;
+        margin-top: 0.4rem;
+    }
+
+
+    /* ================= TAX TOGGLE ================= */
+
+    .tax-toggle {
+        margin-left: auto;
+        margin-right: 1rem;
+
+        border: 1px solid #999;
+        border-radius: 1rem;
+
+        padding: 0.8rem 1rem;
+
+        display: flex;
+        align-items: center;
+
+        flex-shrink: 0;
+    }
+
+    .form-check {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+    }
+
+    .form-check-label {
+        font-size: 0.9rem;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .form-check-input {
+        cursor: pointer;
+    }
+
+
+    /* ================= LISTING ================= */
+
+    .listing-link {
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .listing-card {
+        border: none !important;
+        margin-bottom: 2rem;
+    }
+
+    .listing-card img {
+        border-radius: 1rem;
+    }
+</style>
+
+
+<!-- ================= FILTERS ================= -->
+
+<div id="filters">
+
+    <div class="filter">
+        <div>
+            <i class="fa-solid fa-fire"></i>
+        </div>
+        <p>Trending</p>
+    </div>
+
+
+    <div class="filter">
+        <div>
+            <i class="fa-solid fa-bed"></i>
+        </div>
+        <p>Rooms</p>
+    </div>
+
+
+    <div class="filter">
+        <div>
+            <i class="fa-solid fa-city"></i>
+        </div>
+        <p>Iconic Cities</p>
+    </div>
+
+
+    <div class="filter">
+        <div>
+            <i class="fa-solid fa-mountain"></i>
+        </div>
+        <p>Mountains</p>
+    </div>
+
+
+    <div class="filter">
+        <div>
+            <i class="fa-solid fa-chess-rook"></i>
+        </div>
+        <p>Castles</p>
+    </div>
+
+
+    <div class="filter">
+        <div>
+            <i class="fa-solid fa-person-swimming"></i>
+        </div>
+        <p>Amazing Pools</p>
+    </div>
+
+
+    <div class="filter">
+        <div>
+            <i class="fa-solid fa-campground"></i>
+        </div>
+        <p>Camping</p>
+    </div>
+
+
+    <div class="filter">
+        <div>
+            <i class="fa-solid fa-seedling"></i>
+        </div>
+        <p>Farms</p>
+    </div>
+
+
+    <div class="filter">
+        <div>
+            <i class="fa-solid fa-snowflake"></i>
+        </div>
+        <p>Arctic</p>
+    </div>
+
+
+    <div class="filter">
+        <div>
+            <i class="fa-solid fa-igloo"></i>
+        </div>
+        <p>Domes</p>
+    </div>
+
+
+    <div class="filter">
+        <div>
+            <i class="fa-solid fa-sailboat"></i>
+        </div>
+        <p>Boats</p>
+    </div>
+
+
+    <!-- ================= TAX TOGGLE ================= -->
+
+    <div class="tax-toggle">
+
+        <div class="form-check form-switch">
+
+            <input
+                class="form-check-input"
+                type="checkbox"
+                role="switch"
+                id="flexSwitchCheckDefault"
+            >
+
+            <label
+                class="form-check-label"
+                for="flexSwitchCheckDefault"
+            >
+                Display total after taxes
+            </label>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= LISTINGS ================= -->
+
+<div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
+
+    <% for(let listing of allListings) { %>
+
+        <a
+            href="/listings/<%= listing._id %>"
+            class="listing-link"
+        >
+
+            <div class="card col listing-card">
+
+                <img
+                    src="<%= listing.image && listing.image.url
+                        ? listing.image.url
+                        : '/images/default.jpg' %>"
+                    class="card-img-top"
+                    alt="listing_image"
+                    style="height: 20rem; object-fit: cover;"
+                >
+
+                <div class="card-body">
+
+                    <p class="card-text">
+
+                        <b>
+                            <%= listing.title %>
+                        </b>
+
+                        <br>
+
+                        ₹<span
+                            class="price"
+                            data-price="<%= listing.price %>"
+                        ><%= listing.price.toLocaleString("en-IN") %></span>
+
+                        / night
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </a>
+
+    <% } %>
+
+</div>
+
+
+<!-- ================= TAX SCRIPT ================= -->
+
+<script>
+
+    let taxSwitch = document.getElementById(
+        "flexSwitchCheckDefault"
+    );
+
+    taxSwitch.addEventListener("change", function () {
+
+        let prices = document.getElementsByClassName("price");
+
+        for (let price of prices) {
+
+            let originalPrice =
+                Number(price.dataset.price);
+
+            if (taxSwitch.checked) {
+
+                let totalPrice =
+                    originalPrice * 1.18;
+
+                price.innerText =
+                    Math.round(totalPrice)
+                    .toLocaleString("en-IN");
+
+            } else {
+
+                price.innerText =
+                    originalPrice
+                    .toLocaleString("en-IN");
+
+            }
+
+        }
+
+    });
+
+</script>
