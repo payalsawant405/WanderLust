@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 const wrapAsync = require("../utils/wrapAsync.js");
+const ExpressError = require("../utils/ExpressError.js");
 
 const {
     isLoggedIn,
@@ -16,8 +17,33 @@ const multer = require("multer");
 
 // ==================== Multer Configuration ====================
 
+const ALLOWED_IMAGE_TYPES = new Set([
+    "image/jpeg",
+    "image/jpg",
+    "image/png",
+    "image/webp",
+    "image/gif",
+    "image/avif"
+]);
+
 const upload = multer({
-    storage: multer.memoryStorage()
+    storage: multer.memoryStorage(),
+    limits: {
+        fileSize: 5 * 1024 * 1024
+    },
+    fileFilter: (req, file, cb) => {
+        if (ALLOWED_IMAGE_TYPES.has(file.mimetype)) {
+            cb(null, true);
+        } else {
+            cb(
+                new ExpressError(
+                    400,
+                    "Invalid file type. Only JPG, PNG, WEBP, GIF, and AVIF images are allowed."
+                ),
+                false
+            );
+        }
+    }
 });
 
 

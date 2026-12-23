@@ -6,7 +6,11 @@
 <div
     id="map-data"
     data-map-token="<%= mapToken %>"
-    data-listing="<%- JSON.stringify(listing).replace(/"/g, '&quot;') %>"
+    data-listing="<%= JSON.stringify({
+        title: listing.title,
+        location: listing.location,
+        geometry: listing.geometry
+    }) %>"
 ></div>
 
 
@@ -307,19 +311,27 @@
                             </p>
 
 
-                            <form
-                                method="POST"
-                                action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE"
-                            >
+                            <% if (
+                                currUser &&
+                                review.author &&
+                                currUser._id.equals(review.author._id)
+                            ) { %>
 
-                                <button
-                                    type="submit"
-                                    class="btn btn-sm btn-dark"
+                                <form
+                                    method="POST"
+                                    action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE"
                                 >
-                                    Delete
-                                </button>
 
-                            </form>
+                                    <button
+                                        type="submit"
+                                        class="btn btn-sm btn-dark"
+                                    >
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            <% } %>
 
                         </div>
 

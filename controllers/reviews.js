@@ -5,8 +5,6 @@ const ExpressError = require("../utils/ExpressError");
 
 
 module.exports.createReview=async (req, res) => {
-        console.log("Review data received:", req.body.review);
-
         const listing = await Listing.findById(req.params.id);
 
         if (!listing) {
@@ -17,9 +15,6 @@ module.exports.createReview=async (req, res) => {
 
         // Save author
         newReview.author = req.user._id;
-
-        console.log("Comment:", newReview.comment);
-        console.log("Rating:", newReview.rating);
 
         listing.reviews.push(newReview);
 

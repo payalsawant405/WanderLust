@@ -5,6 +5,7 @@ const wrapAsync = require("../utils/wrapAsync.js");
 const passport = require("passport");
 
 const userController = require("../controllers/user.js");
+const { savedRedirectUrl } = require("../middleware.js");
 
 
 // Signup Route
@@ -17,6 +18,7 @@ router.route("/signup")
 router.route("/login")
     .get(userController.renderLoginForm)
     .post(
+        savedRedirectUrl,
         passport.authenticate("local", {
             failureRedirect: "/login",
             failureFlash: true,

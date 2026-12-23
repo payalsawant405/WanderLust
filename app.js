@@ -1,15 +1,9 @@
 
 // ==================== DOTENV ====================
 
-require("dotenv").config();
-
-
-// ==================== CLOUDINARY CHECK ====================
-
-console.log("Cloudinary check:");
-console.log("CLOUD_NAME:", !!process.env.CLOUD_NAME);
-console.log("CLOUD_API_KEY:", !!process.env.CLOUD_API_KEY);
-console.log("CLOUD_API_SECRET:", !!process.env.CLOUD_API_SECRET);
+if (process.env.NODE_ENV !== "production") {
+    require("dotenv").config();
+}
 
 
 // ==================== IMPORTS ====================
@@ -23,12 +17,14 @@ const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate");
 
 const session = require("express-session");
+const { MongoStore } = require("connect-mongo");
 const flash = require("connect-flash");
 
 const passport = require("passport");
 const localStrategy = require("passport-local");
 
 const User = require("./models/user.js");
+const ExpressError = require("./utils/ExpressError.js");
 
 const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
@@ -37,7 +33,7 @@ const userRouter = require("./routes/user.js");
 
 // ==================== MONGODB ====================
 
-const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
+const dbUrl = process.env.ATLASDB_URL;
 
 main()
     .then(() => {
@@ -49,7 +45,11 @@ main()
 
 
 async function main() {
-    await mongoose.connect(MONGO_URL);
+    if (!dbUrl) {
+        throw new Error("ATLASDB_URL environment variable is not defined");
+    }
+
+    await mongoose.connect(dbUrl);
 }
 
 
@@ -72,19 +72,47 @@ app.use(express.static(path.join(__dirname, "public")));
 
 // ==================== SESSION ====================
 
+const isProduction = process.env.NODE_ENV === "production";
+const sessionSecret = process.env.SECRET;
+
+if (!sessionSecret) {
+    throw new Error("SECRET environment variable is not defined");
+}
+
+app.set("trust proxy", 1);
+
+const store = MongoStore.create({
+    mongoUrl: dbUrl,
+    crypto: {
+        secret: sessionSecret,
+    },
+    touchAfter: 24 * 3600,
+});
+
+store.on("error", (err) => {
+    console.log("ERROR in MONGO SESSION STORE", err);
+});
+
+store.collectionP.catch((err) => {
+    console.log("ERROR in MONGO SESSION STORE", err.message);
+});
+
 const sessionOption = {
-    secret: "mysupersecretcode",
+    store,
+    secret: sessionSecret,
 
     resave: false,
 
-    saveUninitialized: true,
+    saveUninitialized: false,
 
     cookie: {
-        expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
-
         maxAge: 7 * 24 * 60 * 60 * 1000,
 
         httpOnly: true,
+
+        secure: isProduction,
+
+        sameSite: "lax",
     },
 };
 
@@ -132,9 +160,7 @@ app.use((req, res, next) => {
 // ==================== ROOT ROUTE ====================
 
 app.get("/", (req, res) => {
-
-    res.send("Hi, I am root");
-
+    res.redirect("/listings");
 });
 
 
@@ -162,21 +188,59 @@ app.use(
 );
 
 
+// ==================== 404 HANDLER ====================
+
+app.use((req, res, next) => {
+    next(new ExpressError(404, "Page Not Found!"));
+});
+
+
 // ==================== ERROR HANDLER ====================
 
 app.use((err, req, res, next) => {
+    const isExpressError = err instanceof ExpressError;
+    let statusCode = err.statusCode || 500;
+    let message =
+        isExpressError || !isProduction
+            ? err.message || "Something went wrong!"
+            : "Something went wrong!";
 
-    console.log(err);
+    if (err.name === "CastError") {
+        statusCode = 400;
+        message = "Invalid ID format!";
+    } else if (err.name === "MulterError") {
+        statusCode = 400;
+        if (err.code === "LIMIT_FILE_SIZE") {
+            message = "File is too large. Maximum allowed size is 5 MB.";
+        }
+    }
 
-    res.send("Something went wrong!");
+    if (res.headersSent) {
+        return next(err);
+    }
 
+    if (isProduction) {
+        console.error(`[${statusCode}] ${message}`);
+    } else {
+        console.error(err);
+    }
+
+    res.locals.success = res.locals.success || [];
+    res.locals.error = res.locals.error || [];
+    res.locals.currUser = res.locals.currUser || req.user || null;
+
+    res.status(statusCode).render("error.ejs", {
+        err: { statusCode, message }
+    });
 });
 
 
 // ==================== SERVER ====================
 
-app.listen(8080, () => {
+const port = process.env.PORT || 8080;
 
-    console.log("server is listening on port 8080");
+app.listen(port, () => {
+
+    console.log(`server is listening on port ${port}`);
 
 });

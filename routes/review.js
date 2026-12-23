@@ -7,7 +7,11 @@ const ExpressError = require("../utils/ExpressError.js");
 const { reviewSchema } = require("../schema.js");
 const Listing = require("../models/listing.js");
 const Review = require("../models/review.js");
-const{validateReview, isLoggedIn}=require("../middleware.js");
+const {
+    validateReview,
+    isLoggedIn,
+    isReviewAuthor
+} = require("../middleware.js");
 
 const reviewController=require("../controllers/reviews.js");
 const review=require("../models/review.js");
@@ -25,6 +29,8 @@ router.post(
 // Delete Review
 router.delete(
     "/:reviewId",
+    isLoggedIn,
+    isReviewAuthor,
     wrapAsync(reviewController.destroyReview)
 );
 

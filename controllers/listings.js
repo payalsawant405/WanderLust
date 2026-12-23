@@ -10,6 +10,44 @@ const geocodingClient = mbxGeocoding({
 const { cloudinary } = require("../cloudConfig.js");
 
 
+// ==================== Cloudinary Helpers ====================
+
+function uploadToCloudinary(buffer) {
+    return new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+            {
+                folder: "wanderlust_DEV"
+            },
+            (error, result) => {
+                if (error) {
+                    reject(error);
+                } else {
+                    resolve(result);
+                }
+            }
+        );
+
+        stream.end(buffer);
+    });
+}
+
+async function deleteCloudinaryImage(image) {
+    if (!image || !image.filename || image.filename === "listingimage") {
+        return;
+    }
+
+    if (image.url && !image.url.includes("res.cloudinary.com")) {
+        return;
+    }
+
+    try {
+        await cloudinary.uploader.destroy(image.filename);
+    } catch (err) {
+        console.error("Cloudinary cleanup error:", err.message);
+    }
+}
+
+
 // ==================== Index ====================
 
 module.exports.index = async (req, res) => {
@@ -75,32 +113,25 @@ module.exports.createListing = async (req, res) => {
         })
         .send();
 
+    if (
+        !response.body.features ||
+        response.body.features.length === 0
+    ) {
+        req.flash(
+            "error",
+            "Location could not be found!"
+        );
+
+        return res.redirect("/listings/new");
+    }
+
 
     // ==================== Cloudinary Image Upload ====================
 
     let imageData = null;
 
     if (req.file) {
-
-        imageData = await new Promise((resolve, reject) => {
-
-            const stream = cloudinary.uploader.upload_stream(
-                {
-                    folder: "wanderlust_DEV"
-                },
-
-                (error, result) => {
-
-                    if (error) {
-                        reject(error);
-                    } else {
-                        resolve(result);
-                    }
-                }
-            );
-
-            stream.end(req.file.buffer);
-        });
+        imageData = await uploadToCloudinary(req.file.buffer);
     }
 
 
@@ -124,30 +155,13 @@ module.exports.createListing = async (req, res) => {
 
     // ==================== Save Geometry ====================
 
-    if (
-        response.body.features &&
-        response.body.features.length > 0
-    ) {
-
-        newListing.geometry =
-            response.body.features[0].geometry;
-
-    } else {
-
-        req.flash(
-            "error",
-            "Location could not be found!"
-        );
-
-        return res.redirect("/listings/new");
-    }
+    newListing.geometry =
+        response.body.features[0].geometry;
 
 
     // ==================== Save Listing ====================
 
-    const savedListing = await newListing.save();
-
-    console.log(savedListing);
+    await newListing.save();
 
 
     req.flash(
@@ -212,39 +226,31 @@ module.exports.updateListing = async (req, res) => {
 
     // ==================== Upload New Image ====================
 
+    const oldImage = listing.image
+        ? { filename: listing.image.filename, url: listing.image.url }
+        : null;
+    let newImageUploaded = false;
+
     if (req.file) {
 
-        const imageData = await new Promise((resolve, reject) => {
-
-            const stream = cloudinary.uploader.upload_stream(
-                {
-                    folder: "wanderlust_DEV"
-                },
-
-                (error, result) => {
-
-                    if (error) {
-                        reject(error);
-                    } else {
-                        resolve(result);
-                    }
-                }
-            );
-
-            stream.end(req.file.buffer);
-        });
-
+        const imageData = await uploadToCloudinary(req.file.buffer);
 
         listing.image = {
             filename: imageData.public_id,
             url: imageData.secure_url
         };
+
+        newImageUploaded = true;
     }
 
 
     // ==================== Save ====================
 
     await listing.save();
+
+    if (newImageUploaded && oldImage) {
+        await deleteCloudinaryImage(oldImage);
+    }
 
 
     req.flash(
@@ -262,7 +268,11 @@ module.exports.destroyListing = async (req, res) => {
 
     const { id } = req.params;
 
-    await Listing.findByIdAndDelete(id);
+    const deletedListing = await Listing.findByIdAndDelete(id);
+
+    if (deletedListing && deletedListing.image) {
+        await deleteCloudinaryImage(deletedListing.image);
+    }
 
     req.flash(
         "success",

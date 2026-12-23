@@ -1,6 +1,3 @@
-console.log("map.js loaded");
-
-
 // ==================== GET MAPBOX DATA ====================
 
 const mapData = document.getElementById("map-data");
@@ -15,9 +12,6 @@ const listing = JSON.parse(
 // ==================== TOKEN ====================
 
 mapboxgl.accessToken = mapToken;
-
-console.log("Mapbox token:", mapToken);
-console.log("Listing:", listing);
 
 
 // ==================== CHECK GEOMETRY ====================
@@ -34,11 +28,6 @@ if (!listing.geometry) {
     console.error("Coordinates are missing or invalid!");
 
 } else {
-
-    console.log(
-        "Coordinates:",
-        listing.geometry.coordinates
-    );
 
 
     // ==================== MAP ====================
@@ -58,6 +47,16 @@ if (!listing.geometry) {
 
     // ==================== MARKER ====================
 
+    const popupContent = document.createElement("div");
+
+    const popupTitle = document.createElement("h4");
+    popupTitle.textContent = listing.title || "";
+
+    const popupText = document.createElement("p");
+    popupText.textContent = "Exact Location will be provided after booking";
+
+    popupContent.append(popupTitle, popupText);
+
     const marker = new mapboxgl.Marker({
         color: "red"
     })
@@ -72,13 +71,7 @@ if (!listing.geometry) {
                 offset: 25
             })
 
-            .setHTML(`
-                <h4>${listing.title}</h4>
-                <p>
-                    Exact Location will be provided
-                    after booking
-                </p>
-            `)
+            .setDOMContent(popupContent)
 
         )
 
